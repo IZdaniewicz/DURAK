@@ -1,0 +1,15 @@
+# .NET builds and local tooling
+[Bb]in/
+[Oo]bj/
+.vs/
+.idea/
+*.user
+*.suo
+*.binlog
+TestResults/
+artifacts/
+*.keystore
+*.pfx
+*.mobileprovision
+.DS_Store
+.codex/
