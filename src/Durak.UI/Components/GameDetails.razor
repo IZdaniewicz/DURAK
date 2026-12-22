@@ -1,0 +1,42 @@
+@implements IDisposable
+@if (_error is not null)
+{
+    <p role="alert">@_error</p>
+    <button @onclick="LoadAsync">Retry</button>
+}
+else if (_analysis is { } analysis)
+{
+    <div class="score">State value <strong>@(analysis.StateValue?.ToString("+0.00;-0.00;0.00") ?? "—")</strong></div>
+    @if (analysis.Alternatives.Count == 0 && analysis.Attributions.Count == 0)
+    {
+        <p>No estimates available for this position.</p>
+    }
+    else
+    {
+        <h3>Move probabilities</h3>
+        @foreach (ActionEstimate move in analysis.Alternatives)
+        {
+            <div class="line"><span>@ActionLabel(move.ActionId)</span><b>@move.Probability.ToString("P0")</b></div>
+            <progress max="1" value="@Number(move.Probability)"></progress>
+        }
+        <h3>Feature contributions</h3>
+        @foreach (Attribution item in analysis.Attributions)
+        {
+            <div class="line">@item.Feature <b>@item.Contribution.ToString("+0.00;-0.00;0.00")</b></div>
+            <div class="axis"><i class="@(item.Contribution < 0 ? "negative" : "")"
+                style="width:@Number(Math.Min(1, Math.Abs(item.Contribution)) * 50)%"></i></div>
+        }
+    }
+}
+else if (_history is { } history)
+{
+    @foreach (HistoryEntry entry in history.Entries.Reverse())
+    {
+        <div class="entry"><small>#@entry.Version · @(entry.Actor?.ToString() ?? "Table")</small>@entry.Description</div>
+    }
+    @if (history.Entries.Count == 0) { <p>No moves yet.</p> }
+}
+else
+{
+    <p role="status">Loading…</p>
+}

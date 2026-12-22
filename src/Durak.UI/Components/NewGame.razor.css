@@ -1,0 +1,8 @@
+.choices { display: grid; gap: .55rem; margin-bottom: 1.4rem; }
+.option { display: grid; text-align: left; gap: .3rem; padding: 1em; justify-content: stretch; }
+.option[aria-pressed=true] { border-color: var(--gold); background: #eabe6412; color: var(--gold); }
+small { color: #b7ccc4; line-height: 1.4; font-weight: 400; }
+label { font-size: .85rem; color: #bdcfc5; }
+select { width: 100%; color: ivory; background: #132f2a; font: inherit; border: 1px solid #ffffff38;
+    padding: .8rem; border-radius: .6rem; margin: .45rem 0 1.6rem; }
+.gold { width: 100%; }

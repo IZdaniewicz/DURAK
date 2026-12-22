@@ -1,0 +1,24 @@
+<svg width="@Size" height="@Size" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+     stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="@Path" />
+</svg>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter] public int Size { get; set; } = 20;
+
+    private string Path => Name switch
+    {
+        "plus" => "M12 5v14M5 12h14",
+        "close" => "M6 6l12 12M6 18L18 6",
+        "down" => "M6 9l6 6 6-6",
+        "history" => "M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l3 2",
+        "bot" => "M12 3v4M10 3h4M7 7h10q3 0 3 3v7q0 3-3 3H7q-3 0-3-3v-7q0-3 3-3M1 12v4M23 12v4M9 12v3M15 12v3",
+        "cards" => "M10 4l9 1q2 0 2 2l-1 13q0 2-2 2l-9-1q-2 0-2-2L8 6q0-2 2-2ZM5 17 2 6q0-1 1-1L11 2",
+        "take" => "M4 15v4q0 1 1 1h14q1 0 1-1v-4M12 3v12M7 10l5 5 5-5",
+        "chart" => "M4 19V9M12 19V4M20 19v-7",
+        "user" => "M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21q0-6 8-6t8 6",
+        "check" => "M5 12l5 5L20 6",
+        _ => ""
+    };
+}

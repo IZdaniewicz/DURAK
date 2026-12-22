@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Durak.Application/Durak.Application.csproj" />
+    <Project Path="src/Durak.Infrastructure/Durak.Infrastructure.csproj" />
+    <Project Path="src/Durak.Maui/Durak.Maui.csproj" />
+    <Project Path="src/Durak.UI/Durak.UI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Durak.Tests/Durak.Tests.csproj" />
+  </Folder>
+</Solution>

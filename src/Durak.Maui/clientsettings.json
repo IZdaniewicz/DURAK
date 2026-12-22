@@ -1,0 +1,4 @@
+{
+  "useMock": true,
+  "baseAddress": "https://localhost:8000/"
+}

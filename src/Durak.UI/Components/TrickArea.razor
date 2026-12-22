@@ -1,0 +1,65 @@
+<section class="trick @(Pairs.Count > 2 ? "many" : "")" aria-label="Attack and defense"
+         @ondragover:preventDefault @ondrop="() => OnDrop.InvokeAsync(null)">
+    @foreach (TablePair pair in Pairs)
+    {
+        LegalAction? target = Selection.SingleActionFor(State, pair.Id);
+        <div class="pair" @key="pair.Id" @ondragover:preventDefault @ondrop:stopPropagation
+             @ondrop="() => OnDrop.InvokeAsync(target == null ? null : pair.Id)">
+            <div class="attack" aria-label="Attack">
+                <CardFace Rank="@pair.Attack.Rank" Suit="pair.Attack.Suit" />
+            </div>
+            @if (pair.Defense is { } defense)
+            {
+                <div class="defense" aria-label="Defense" @key="defense.Id">
+                    <CardFace Rank="@defense.Rank" Suit="defense.Suit" />
+                </div>
+            }
+            else if (target is not null)
+            {
+                <button class="target" disabled="@Locked" aria-label="Play on @pair.Attack.Rank of @pair.Attack.Suit"
+                        @onclick="() => OnPlay.InvokeAsync(target.Id)"><Icon Name="plus" /></button>
+            }
+            else
+            {
+                <div class="target" aria-hidden="true"></div>
+            }
+        </div>
+    }
+    @if (Pairs.Count == 0) { <span class="empty" aria-hidden="true">♠</span> }
+    @if (_collecting.Count > 0)
+    {
+        <div class="collect" @key="_collecting" aria-hidden="true" @onanimationend="ClearCollected">
+            @foreach (TablePair old in _collecting)
+            {
+                <div class="pair">
+                    <div class="attack"><CardFace Rank="@old.Attack.Rank" Suit="old.Attack.Suit" /></div>
+                    @if (old.Defense is { } card)
+                    {
+                        <div class="defense"><CardFace Rank="@card.Rank" Suit="card.Suit" /></div>
+                    }
+                </div>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public GameState State { get; set; } = default!;
+    [Parameter, EditorRequired] public HandSelection Selection { get; set; } = default!;
+    [Parameter] public bool Locked { get; set; }
+    [Parameter] public EventCallback<string> OnPlay { get; set; }
+    [Parameter] public EventCallback<string?> OnDrop { get; set; }
+    private IReadOnlyList<TablePair> Pairs => State.Table;
+    private IReadOnlyList<TablePair> _previous = [];
+    private IReadOnlyList<TablePair> _collecting = [];
+
+    protected override void OnParametersSet()
+    {
+        if (_previous.Count > 0 && Pairs.Count == 0)
+            _collecting = _previous;
+
+        _previous = Pairs;
+    }
+
+    private void ClearCollected() => _collecting = [];
+}

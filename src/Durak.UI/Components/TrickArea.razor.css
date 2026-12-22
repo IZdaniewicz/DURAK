@@ -1,0 +1,50 @@
+.trick, .collect {
+    --card: calc(var(--unit) * .89);
+    grid-area: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: calc(.36 * var(--card));
+    position: relative;
+}
+.pair { position: relative; width: calc(1.43 * var(--card)); height: calc(1.64 * var(--card)); }
+.attack, .defense, .target {
+    position: absolute;
+    width: var(--card);
+    height: calc(1.43 * var(--card));
+    rotate: -7deg;
+    animation: play .3s ease-out;
+}
+.defense, .target { bottom: 0; right: 0; rotate: 8deg; }
+.target {
+    z-index: 0;
+    border: 2px dashed #e6d9a85e;
+    border-radius: 8% / 5.7%;
+    color: #e6d9a8b3;
+    display: flex;
+    align-items: center;
+    justify-content: end;
+    padding-right: 7%;
+}
+.attack { z-index: 1; }
+.defense { z-index: 2; }
+.empty { color: #06241d33; font-size: var(--card); }
+.many {
+    --card: min(calc(var(--unit) * .48),7vw);
+    max-width: calc(5.1 * var(--card));
+    justify-self: center;
+    gap: calc(.3 * var(--card));
+    align-content: center;
+}
+.many .target { border-width: 1px; }
+.collect { position: absolute; inset: 0; animation: sweep .34s ease-in forwards; }
+.collect .attack, .collect .defense { animation: none; }
+@keyframes play { from { opacity: 0; transform: translateY(28%) scale(.91); } }
+@keyframes sweep { to { opacity: 0; transform: translate(-45%, 12%) scale(.54); } }
+@media (max-width: 760px) and (orientation: portrait) {
+    .trick { --card: min(17vw,calc(var(--unit) * .87)); }
+    .many { --card: min(10vw,calc(var(--unit) * .47)); }
+}
+button.target { border-color: var(--gold); color: var(--gold); background: #e4bd5f25; padding: 0 7% 0 0; justify-content: end; }
+.attack, .defense { pointer-events: none; }
