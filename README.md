@@ -1,12 +1,12 @@
 # Durak
 
-A .NET 10 MAUI Blazor Hybrid client for a two-player Durak environment. The app opens on a playable mock position and needs no server to run the preview. The Python service owns the game, its private information and the AI.
+A two-player Durak game for Windows, Android and iOS, built with .NET 10 MAUI Blazor Hybrid. The default configuration plays offline against a local opponent from the first shuffled deal through the final result. An optional REST adapter connects the same table to an independent Python service.
 
 ## Try the client
 
 1. Install the .NET 10 SDK. On Windows, install the .NET MAUI workload in Visual Studio and use the Windows Machine target. On macOS, install the MAUI workload and configure Xcode for iOS. Android builds need a JDK and Android SDK with platform 36 and build tools 36.0.0.
 2. Open `Durak.slnx` and set `Durak.Maui` as the startup project. Select a target device or emulator and run. The project includes Android on every build host, Windows on Windows, and iOS on macOS.
-3. Select the highlighted **J♦** and press **Defend with J♦**, tap the highlighted table target or drag the jack onto the ten of diamonds. Open **History** while the opponent is thinking. On narrow screens the clock icon opens history and the plus opens game setup.
+3. The app opens directly on a shuffled 52-card table with transfers enabled. **Nowa gra** changes the deck and variant. **Rewanż** deals again with the same settings. The interface is in Polish.
 
 From the repository root, install the workloads and build for your host.
 
@@ -28,17 +28,16 @@ dotnet test tests/Durak.Tests
 dotnet build src/Durak.UI
 ```
 
-## What the preview does
+## Game settings
 
-The mock is a short sequence of canned positions. The first opponent update jumps from a mid-game defense to an endgame, recorded in history. Try both taking the cards and defending. Starting a new game replaces the current mock session, including its in-memory history. All checkpoint names, moves and estimates in the preview are examples.
-
-**New game** lets you select a checkpoint and one of three modes.
-
-| Mode | Behavior |
+| Setting | Choices |
 | --- | --- |
-| Play | Requests a game against the chosen frozen checkpoint. The first listed model is used at launch. |
-| Learning | Requests server-side trajectory recording. The mock keeps only a visible event history in memory. |
-| Research | Adds the Analysis button. Open it for action probabilities, position value and signed feature contributions when provided. |
+| Deck | 52 cards, or a 26-card house deck with 9 through ace in each suit plus two eights of different randomly chosen suits |
+| Variant | **Klasyczny** for throw-in Durak, **Przesuwany** for transfers before the first cover |
+| Local opponent | Atlas, a fixed policy using its own legal moves. No network, checkpoint or training required. |
+| Remote modes | Play, Learning and Research with the models supplied by the backend |
+
+The game keeps the bottom trump visible until it is drawn. Hands are grouped by suit with ascending ranks and trumps last. Legal moves have no visual hints. Mouse, touch, stylus and tap selection use the same server or engine action IDs.
 
 ## Connect FastAPI
 
@@ -53,7 +52,7 @@ Edit [clientsettings.json](src/Durak.Maui/clientsettings.json) and rebuild the h
 
 Use a URL reachable from the target with a certificate it trusts. The Android emulator can address the development host through `10.0.2.2`. On a phone, `localhost` points to the phone. The client preserves a reverse proxy path prefix and appends `api/...` to the base address. Keep credentials out of the bundled settings file.
 
-The [API contract](API_CONTRACT.md) defines the JSON expected from FastAPI. The client polls during opponent turns. If the connection drops, **Refresh** fetches a current snapshot. The client never retries a move automatically.
+The [API contract](API_CONTRACT.md) defines the JSON expected from FastAPI. The HTTP client polls during opponent turns. If the connection drops, **Odśwież** fetches a current snapshot. The client never retries a move automatically.
 
 ## Project map
 
@@ -62,7 +61,8 @@ The [API contract](API_CONTRACT.md) defines the JSON expected from FastAPI. The 
 | [Durak.Maui](src/Durak.Maui) | `MauiProgram.cs` chooses the adapter. `MainPage.xaml` hosts the WebView. |
 | [Durak.UI](src/Durak.UI) | `Pages/GamePage.razor` composes the table, setup, history and analysis. |
 | [Durak.Application](src/Durak.Application) | `Contracts.cs`, `IDurakApiClient.cs` and `GameSession.cs` define the client boundary. |
-| [Durak.Infrastructure](src/Durak.Infrastructure) | HTTP, generated JSON metadata, polling and demo fixtures. |
-| [Durak.Tests](tests/Durak.Tests) | xUnit tests with a controlled HTTP handler and the mock adapter. |
+| [Durak.Engine](src/Durak.Engine) | Shuffled decks, exchanges, settlement, draw order and the local opponent. |
+| [Durak.Infrastructure](src/Durak.Infrastructure) | REST transport, generated JSON metadata, polling and the offline API adapter. |
+| [Durak.Tests](tests/Durak.Tests) | xUnit tests for local games, gesture mapping, sessions and REST calls. |
 
 See [Architecture](ARCHITECTURE.md) for state transitions, design decisions and web reuse.

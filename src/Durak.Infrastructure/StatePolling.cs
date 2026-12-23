@@ -15,7 +15,7 @@ internal static class StatePolling
         {
             GameState snapshot = await api.GetGameStateAsync(gameId, cancellationToken);
             if (snapshot.GameId != gameId)
-                throw new DurakApiException("Received an update for a different game.");
+                throw new DurakApiException("Otrzymano dane innej partii.");
 
             if (snapshot.Version <= afterVersion)
                 continue;

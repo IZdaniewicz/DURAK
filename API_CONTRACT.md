@@ -31,8 +31,10 @@ Successful requests require a JSON body. Use HTTP 200 or 201 for creation and 20
 `POST /api/games` accepts a `CreateGameRequest`.
 
 ```json
-{ "mode": "Research", "modelId": "atlas-42" }
+{ "mode": "Research", "modelId": "atlas-42", "deckSize": 52, "allowTransfers": true }
 ```
+
+The server echoes `deckSize` (52 or 26) and `allowTransfers` (boolean) in every snapshot. The 26-card house deck uses 9 through ace of every suit and two randomly selected eights of distinct suits. New games default to 52 cards with transfers. Replaying a game preserves both settings.
 
 | Mode | Server responsibility |
 | --- | --- |
@@ -71,7 +73,9 @@ Creation, state reads and successful action submissions all return a complete `G
     { "id": "def-91", "kind": "Defend", "label": "Defend with J♦", "cardId": "c1", "targetPairId": "pair-a" },
     { "id": "take-92", "kind": "Take", "label": "Take cards", "cardId": null, "targetPairId": null }
   ],
-  "result": null
+  "result": null,
+  "deckSize": 52,
+  "allowTransfers": true
 }
 ```
 
@@ -80,13 +84,13 @@ Creation, state reads and successful action submissions all return a complete `G
 | `gameId` | Nonempty opaque URL segment, unique per game. |
 | `version` | Nonnegative signed 64-bit integer. Increment on every observable state or action-list change, including opponent moves. Versions can skip. |
 | `Card` | Stable public string `id`, display string `rank` such as `"10"` or `"A"`, and `suit` from `Clubs`, `Diamonds`, `Hearts`, `Spades`. |
-| `hand` | Ordered array of the local player's visible cards. |
+| `hand` | The local player's visible cards. The UI sorts a copy by suit and numeric rank, with trumps last. |
 | `opponentCardCount` | Nonnegative integer. Opponent cards stay private. |
 | `TablePair` | Stable string `id`, an `attack` card and a nullable `defense` card. Preserve the pair ID when covering. |
-| `trumpSuit`, `visibleTrump` | Suit and nullable visible card. Keep the suit even after the visible card leaves the deck. |
+| `trumpSuit`, `visibleTrump` | The exposed bottom card determines the suit. Send that same card until the last draw, then send null and keep the suit. |
 | `deckCount` | Nonnegative integer including the visible trump while in the deck. Never send deck order. |
 | `currentPlayer` | `You` or `Opponent` while active. Set to `null` at completion. |
-| `phase` | `Attack`, `Defense`, `ThrowIn` or `Finished`. |
+| `phase` | `Attack`, `Defense`, `ThrowIn`, `Pickup` or `Finished`. During `Pickup` the defender has committed to taking, and the attacker may add cards before a pass. |
 | `result` | `null` while active. Otherwise `Win`, `Loss` or `Draw` from the local player's perspective. |
 | `legalActions` | Only the local player's available actions. Empty during opponent turns and at completion. |
 
@@ -108,6 +112,8 @@ Cards, table pairs and actions must each have unique IDs within their own list. 
 ```
 
 A `LegalAction` has an opaque ID stable across reads of this version. Supported kinds are `Attack`, `Defend`, `ThrowIn`, `Take`, `Pass` and `Transfer`. Supply a short, distinctive button label, including the target when more than one choice is possible. `cardId` references the hand or is null for a standalone action. `targetPairId` references a table pair or is null for an untargeted action.
+
+Use a non-null `targetPairId` for each `Defend`. Set it to null for `Attack`, `ThrowIn` and `Transfer`. If one card can cover and transfer, offer two distinct action IDs. Dropping directly onto the target prefers the cover. Dropping onto the felt chooses the untargeted move. The UI never transmits speculative moves. Keep each card and target combination unique.
 
 `POST /api/games/game-73/actions` accepts exactly two fields.
 
@@ -138,7 +144,9 @@ The server atomically verifies the game version and action ID, applies the move 
   "currentPlayer": "Opponent",
   "phase": "ThrowIn",
   "legalActions": [],
-  "result": null
+  "result": null,
+  "deckSize": 52,
+  "allowTransfers": true
 }
 ```
 
@@ -182,4 +190,4 @@ The server atomically verifies the game version and action ID, applies the move 
 - A future WebSocket adapter can use `/api/games/{gameId}/events` with full snapshots. The current client only uses REST.
 - Respond with HTTP 409 for a stale version or a move that is no longer available. Reject bad requests with 400 or 422 and unknown games with 404. The client handles status codes without displaying raw server error bodies.
 - A failed or cancelled action may have reached the server. The client locks further submissions until a fresh GET confirms the position. It never automatically resends a POST. An equal version can confirm a refresh, while an action response must advance the version.
-- History and analysis must match the displayed game ID and version. Late responses are discarded. A client disconnected during an opponent turn can use **Refresh** to restart the subscription.
+- History and analysis must match the displayed game ID and version. Late responses are discarded. A client disconnected during an opponent turn can use **Odśwież** to restart the subscription.

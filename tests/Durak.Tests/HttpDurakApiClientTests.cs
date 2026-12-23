@@ -36,7 +36,7 @@ public sealed class HttpDurakApiClientTests
             "POST /api/games/demo/actions", "GET /api/games/demo/analysis",
             "GET /api/models", "GET /api/games/demo/history"
         ], handler.Requests.Select(r => $"{r.Method} {r.Path}"));
-        Assert.Equal("""{"mode":"Learning","modelId":"v1"}""", handler.Requests[0].Body);
+        Assert.Equal("""{"mode":"Learning","modelId":"v1","deckSize":52,"allowTransfers":true}""", handler.Requests[0].Body);
         Assert.Equal("""{"actionId":"pick","expectedVersion":8}""", handler.Requests[3].Body);
         Assert.All(handler.Requests.Where(r => r.Method == HttpMethod.Get), r => Assert.Null(r.Body));
     }
@@ -82,7 +82,7 @@ public sealed class HttpDurakApiClientTests
         handler.Respond(_ => throw new TaskCanceledException());
         var error = await Assert.ThrowsAsync<DurakApiException>(() =>
             new HttpDurakApiClient(http).GetAvailableModelsAsync(default));
-        Assert.Contains("timed out", error.Message);
+        Assert.IsType<TaskCanceledException>(error.InnerException);
     }
 
     [Fact]

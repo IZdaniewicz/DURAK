@@ -8,6 +8,7 @@ namespace Durak.Infrastructure;
 
 public sealed class HttpDurakApiClient(HttpClient http) : IDurakApiClient
 {
+    public bool SupportsExperiments => true;
     private static ApiJson Json => ApiJson.Default;
 
     public Task<GameState> CreateGameAsync(CreateGameRequest request, CancellationToken cancellationToken) =>
@@ -51,24 +52,24 @@ public sealed class HttpDurakApiClient(HttpClient http) : IDurakApiClient
             if (response.StatusCode == HttpStatusCode.Conflict)
                 throw new StateConflictException();
             if (!response.IsSuccessStatusCode)
-                throw new DurakApiException($"The game server returned HTTP {(int)response.StatusCode}.");
+                throw new DurakApiException($"Serwer gry zwrócił kod HTTP {(int)response.StatusCode}.");
 
             T result = await response.Content.ReadFromJsonAsync(type, cancellationToken)
-                ?? throw new DurakApiException("The server returned an empty response.");
+                ?? throw new DurakApiException("Serwer zwrócił pustą odpowiedź.");
             ResponseValidation.Validate(result);
             return result;
         }
         catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
         {
-            throw new DurakApiException("The server timed out. Check your connection.", ex);
+            throw new DurakApiException("Serwer nie odpowiedział na czas.", ex);
         }
         catch (HttpRequestException ex)
         {
-            throw new DurakApiException("Cannot reach the game server. Check your connection and server address.", ex);
+            throw new DurakApiException("Brak połączenia z serwerem gry.", ex);
         }
         catch (JsonException ex)
         {
-            throw new DurakApiException("The server response did not match the game contract.", ex);
+            throw new DurakApiException("Odpowiedź serwera jest niezgodna z formatem gry.", ex);
         }
     }
 }

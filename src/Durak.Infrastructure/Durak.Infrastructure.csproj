@@ -4,5 +4,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Durak.Application/Durak.Application.csproj" />
+    <ProjectReference Include="../Durak.Engine/Durak.Engine.csproj" />
   </ItemGroup>
 </Project>

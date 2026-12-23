@@ -43,11 +43,11 @@
 .turn { text-transform: uppercase; color: #b6efd2; font-weight: 650; letter-spacing: .16em; font-size: clamp(11px,1.5vh,14px); }
 .turn i { display: inline-block; vertical-align: 1px; margin-right: .4em; border-radius: 50%; width: .62em; height: .62em; background: #80e9b4; box-shadow: 0 0 11px #4fc98d; }
 .thinking i { animation: think 1s ease-in-out infinite alternate; }
-.controls h1 { font-size: clamp(32px, min(4.3vw, 6vh),64px); margin: .14em 0; }
-.controls p { color: #c1d9cb; margin: 0; font-size: clamp(14px,1.22vw,17px); }
+.controls h1 { font-size: clamp(32px, min(3.55vw, 5.6vh),64px); margin: .14em 0; }
+
 .actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1.4rem; }
 .actions:empty { display: none; }
-.actions .gold { order: -1; }
+.actions [aria-pressed=true] { border-color: var(--gold); color: var(--gold); }
 .player { grid-area: player; padding-bottom: 3.6vh; justify-content: end; gap: .3vh; }
 .hand-scroll { width: 100%; flex-shrink: 0; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #edcc7d52 transparent; }
 .hand {
@@ -73,21 +73,15 @@ button.card {
     animation: draw .32s ease-out;
 }
 .card + .card { margin-left: calc(var(--step) - var(--card)); }
-.card:not(.playable) { filter: brightness(.79) saturate(.72); }
-.card.playable { box-shadow: 0 0 0 2px #f2d077, 0 0 16px #f6cc6070; }
-.card.playable::before {
-    content: ''; position: absolute; top: -.9em;
-    height: 6px; width: 6px; border-radius: 50%; background: var(--gold);
-}
+button.card:not(:disabled) { touch-action: none; cursor: grab; -webkit-touch-callout: none; }
 .card.selected, .card:focus-visible {
-    transform: translateY(calc(-.27 * var(--card))) rotate(0);
+    transform: translateY(calc(-.19 * var(--card))) rotate(0);
     z-index: 3;
-    box-shadow: 0 0 0 3px var(--gold), 0 5px 25px #eec45fa6;
 }
+.card.in-flight { opacity: .14; }
 @media (hover: hover) {
-    .card.playable:not(:disabled):not(.selected):hover {
-        transform: translateY(calc((var(--arc) - .12) * var(--card))) rotate(var(--angle));
-        z-index: 2;
+    .card:not(:disabled):not(.selected):hover {
+        transform: translateY(calc((var(--arc) - .08) * var(--card))) rotate(var(--angle));
     }
 }
 @keyframes think { to { opacity: .22; } }
@@ -102,8 +96,8 @@ button.card {
     .stock { --card: calc(var(--unit) * .59); margin-left: 6vw; }
     .stock .count { font-size: 13px; }
     .controls { flex-direction: row; align-items: center; gap: .8em; padding: 0 7vw; justify-content: space-between; }
-    .controls p { display: none; }
-    .controls h1 { font-size: 29px; }
+
+    .controls h1 { font-size: clamp(22px,6.7vw,29px); }
     .actions { margin: 0; justify-content: end; gap: 6px; max-height: 100%; overflow-y: auto; }
     .actions button { font-size: 13px; padding: .6em .8em; }
     .turn { letter-spacing: .08em; }
@@ -117,7 +111,7 @@ button.card {
     .table { --unit: min(11vw, calc((100vh - var(--bar)) * .163)); }
     .opponent { padding-top: 3vh; flex-direction: row; gap: 1.2em; }
     .player { padding-bottom: 1.7vh; }
-    .player .name, .controls p { display: none; }
+    .player .name { display: none; }
     .controls { padding-left: 0; }
     .controls h1 { font-size: 26px; }
     .actions { margin-top: .5em; gap: 5px; }
@@ -125,7 +119,7 @@ button.card {
     .stock { gap: 12px; }
     .stock .count { font-size: 12px; }
 }
-.card.selected::before { display: none; }
+
 @media (max-width: 760px) and (orientation: portrait) and (max-height: 700px) {
     .player { justify-content: end; padding-bottom: 2vh; }
     .player .name { display: none; }

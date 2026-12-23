@@ -51,7 +51,7 @@ public partial class GameDetails
             }
 
             if (_analysis is null && _history is null)
-                _error = "These details belong to a different position.";
+                _error = "Dane dotyczą innej pozycji.";
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (DurakApiException ex)

@@ -68,7 +68,7 @@ public sealed class GameSession(IDurakApiClient api)
                 return;
         }
 
-        throw new DurakApiException("Updates stopped. Refresh to reconnect.");
+        throw new DurakApiException("Utracono połączenie z grą.");
     }
 
     private bool TryAdvance(GameState next)

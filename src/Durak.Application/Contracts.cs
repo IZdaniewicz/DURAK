@@ -2,7 +2,7 @@ namespace Durak.Application;
 
 public enum GameMode { Play, Learning, Research }
 public enum Player { You, Opponent }
-public enum GamePhase { Attack, Defense, ThrowIn, Finished }
+public enum GamePhase { Attack, Defense, ThrowIn, Pickup, Finished }
 public enum GameResult { Win, Loss, Draw }
 public enum Suit { Clubs, Diamonds, Hearts, Spades }
 public enum ActionKind { Attack, Defend, ThrowIn, Take, Pass, Transfer }
@@ -26,10 +26,12 @@ public sealed record GameState(
     Player? CurrentPlayer,
     GamePhase Phase,
     IReadOnlyList<LegalAction> LegalActions,
-    GameResult? Result);
+    GameResult? Result,
+    int DeckSize = 52,
+    bool AllowTransfers = true);
 
 public sealed record AiModel(string Id, string Name, string Checkpoint);
-public sealed record CreateGameRequest(GameMode Mode, string ModelId);
+public sealed record CreateGameRequest(GameMode Mode, string ModelId, int DeckSize = 52, bool AllowTransfers = true);
 public sealed record ExecuteActionRequest(string ActionId, long ExpectedVersion);
 
 public sealed record ActionEstimate(string ActionId, double Probability);

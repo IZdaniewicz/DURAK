@@ -7,51 +7,71 @@ namespace Durak.Tests;
 public sealed class MockAndSelectionTests
 {
     [Fact]
-    public async Task SelectionUsesServerIdentifiersAndAlwaysIncludesCardlessActions()
+    public void HandOrderIsSuitThenNumericRankWithTrumpsLast()
     {
-        var api = new MockDurakApiClient();
-        GameState state = await api.CreateGameAsync(new(GameMode.Play, "atlas-42"), default);
-        var selection = new HandSelection();
-        Assert.Equal("take", selection.ActionsFor(state).Single().Id);
-        selection.Toggle("jd");
-        Assert.Equal(["d2", "take"], selection.ActionsFor(state).Select(a => a.Id));
-        Assert.Null(selection.SingleActionFor(state, "left"));
-        Assert.Equal("d2", selection.SingleActionFor(state, "right")!.Id);
-        selection.Toggle("jd");
-        Assert.Null(selection.CardId);
+        Card[] cards = [
+            new("a", "10", Suit.Clubs), new("b", "8", Suit.Hearts), new("c", "J", Suit.Diamonds),
+            new("d", "2", Suit.Clubs), new("e", "A", Suit.Diamonds), new("f", "K", Suit.Diamonds),
+            new("g", "3", Suit.Spades), new("h", "9", Suit.Diamonds)
+        ];
+        Assert.Equal(["h", "c", "f", "e", "b", "g", "d", "a"],
+            CardOrder.BySuit(cards, Suit.Clubs).Select(c => c.Id));
     }
 
     [Fact]
-    public void AmbiguousDropRequiresAnExplicitChoice()
+    public void SameCardCanCoverOrTransferDependingOnDropLocation()
     {
-        GameState state = TestTransport.Snapshot;
-        var selection = new HandSelection();
-        selection.Select("c");
-        var second = state.LegalActions[0] with { Id = "alternative" };
-        Assert.Null(selection.SingleActionFor(state with { LegalActions = [.. state.LegalActions, second] }, null));
+        GameState state = TestTransport.Snapshot with
+        {
+            LegalActions = [
+                new("cover", ActionKind.Defend, "Cover", "c", "pair"),
+                new("shift", ActionKind.Transfer, "Transfer", "c", null),
+                new("take", ActionKind.Take, "Take", null, null)
+            ]
+        };
+        Assert.Equal("cover", HandSelection.Resolve(state, "c", "pair")!.Id);
+        Assert.Equal("shift", HandSelection.Resolve(state, "c", null)!.Id);
+        Assert.Null(HandSelection.Resolve(state, "other", "pair"));
     }
 
-    [Theory]
-    [InlineData(GameMode.Research)]
-    [InlineData(GameMode.Learning)]
-    [InlineData(GameMode.Play)]
-    public async Task MockReturnsVersionedResponsesForTheSelectedCheckpoint(GameMode mode)
+    [Fact]
+    public void AmbiguousDropAndWrongPairAreRejected()
     {
-        var api = new MockDurakApiClient();
-        AiModel model = (await api.GetAvailableModelsAsync(default)).Last();
-        GameState state = await api.CreateGameAsync(new(mode, model.Id), default);
-        Assert.Equal(mode, state.Mode);
-        Assert.Equal(model.Id, state.ModelId);
-        LegalActions legal = await api.GetLegalActionsAsync(state.GameId, default);
-        AiAnalysis analysis = await api.GetAiAnalysisAsync(state.GameId, default);
-        Assert.Equal(legal.Version, analysis.Version);
-        Assert.All(analysis.Alternatives, m => Assert.Contains(legal.Actions, action => action.Id == m.ActionId));
-        GameState next = await api.ExecuteActionAsync(state.GameId, new("d1", 1), default);
-        Assert.Equal(Player.Opponent, next.CurrentPlayer);
-        Assert.Empty(next.LegalActions);
-        Assert.Equal("9h", next.Table[1].Defense!.Id);
-        GameHistory history = await api.GetGameHistoryAsync(state.GameId, default);
-        Assert.Equal(next.Version, history.Entries.Last().Version);
-        await Assert.ThrowsAsync<StateConflictException>(() => api.ExecuteActionAsync(state.GameId, new("d1", 1), default));
+        GameState state = TestTransport.Snapshot;
+        var first = state.LegalActions[0] with { TargetPairId = "left" };
+        var second = first with { Id = "alternative" };
+        state = state with { LegalActions = [first, second] };
+        Assert.Null(HandSelection.Resolve(state, "c", "left"));
+        Assert.Null(HandSelection.Resolve(state, "c", "right"));
+    }
+
+    [Fact]
+    public async Task OfflineAdapterCanFinishAWholeGameWithoutPollingOrAServer()
+    {
+        var api = new MockDurakApiClient(TimeSpan.Zero);
+        var session = new GameSession(api);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        AiModel model = Assert.Single(await api.GetAvailableModelsAsync(default));
+        await session.StartAsync(new(GameMode.Play, model.Id, 26, true), default);
+        string gameId = session.State!.GameId;
+        while (session.State!.Result is null)
+        {
+            GameState state = session.State;
+            if (state.CurrentPlayer == Player.Opponent)
+            {
+                Assert.Empty(state.LegalActions);
+                await session.WatchOpponentAsync(timeout.Token);
+                continue;
+            }
+
+            LegalActions legal = await api.GetLegalActionsAsync(gameId, timeout.Token);
+            Assert.Equal(state.Version, legal.Version);
+            await session.SubmitAsync(state, legal.Actions[0].Id, timeout.Token);
+            Assert.True(session.State.Version > state.Version);
+        }
+        Assert.Equal(GamePhase.Finished, session.State.Phase);
+        Assert.Empty(session.State.LegalActions);
+        GameHistory history = await api.GetGameHistoryAsync(gameId, default);
+        Assert.Equal(session.State.Version, history.Entries.Last().Version);
     }
 }

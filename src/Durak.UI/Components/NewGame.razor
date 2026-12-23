@@ -1,25 +1,45 @@
-<div class="choices">
-    @foreach (GameMode mode in Enum.GetValues<GameMode>())
-    {
-        <button class="option" aria-pressed="@((_mode == mode).ToString().ToLowerInvariant())" @onclick="() => _mode = mode">
-            <strong>@mode</strong>
-            <small>@Description(mode)</small>
-        </button>
-    }
-</div>
-<label for="model">AI opponent</label>
-<select id="model" @bind="_model">
-    @foreach (AiModel model in Models)
-    {
-        <option value="@model.Id">@model.Name · @model.Checkpoint</option>
-    }
-</select>
-<button class="gold" @onclick="() => OnStart.InvokeAsync(new CreateGameRequest(_mode, _model))">Start game</button>
+<fieldset>
+    <legend>Talia</legend>
+    <div class="choices">
+        @foreach (int size in DeckSizes)
+        {
+            <button aria-pressed="@Pressed(_size == size)" @onclick="() => _size = size">@size @(size == 52 ? "karty" : "kart")</button>
+        }
+    </div>
+</fieldset>
+<fieldset>
+    <legend>Wariant</legend>
+    <div class="choices">
+        <button aria-pressed="@Pressed(!_transfers)" @onclick="() => _transfers = false">Klasyczny</button>
+        <button aria-pressed="@Pressed(_transfers)" @onclick="() => _transfers = true">Przesuwany</button>
+    </div>
+</fieldset>
+@if (SupportsExperiments)
+{
+    <label for="mode">Tryb</label>
+    <select id="mode" @bind="_mode">
+        <option value="Play">Gra</option>
+        <option value="Learning">Uczenie</option>
+        <option value="Research">Badania</option>
+    </select>
+    <label for="model">Przeciwnik</label>
+    <select id="model" @bind="_model">
+        @foreach (AiModel model in Models)
+        {
+            <option value="@model.Id">@model.Name · @model.Checkpoint</option>
+        }
+    </select>
+}
+<button class="gold" @onclick="StartAsync">Rozdaj</button>
 
 @code {
     [Parameter, EditorRequired] public IReadOnlyList<AiModel> Models { get; set; } = [];
     [Parameter, EditorRequired] public GameState State { get; set; } = default!;
+    [Parameter] public bool SupportsExperiments { get; set; }
     [Parameter] public EventCallback<CreateGameRequest> OnStart { get; set; }
+    private static readonly int[] DeckSizes = [52, 26];
+    private int _size;
+    private bool _transfers;
     private GameMode _mode;
     private string _model = "";
 
@@ -27,12 +47,10 @@
     {
         _mode = State.Mode;
         _model = State.ModelId;
+        _size = State.DeckSize;
+        _transfers = State.AllowTransfers;
     }
 
-    private static string Description(GameMode mode) => mode switch
-    {
-        GameMode.Play => "Play against a frozen checkpoint.",
-        GameMode.Learning => "Ask the server to record a game trajectory.",
-        _ => "Inspect move probabilities, value and feature contributions."
-    };
+    private static string Pressed(bool value) => value ? "true" : "false";
+    private Task StartAsync() => OnStart.InvokeAsync(new CreateGameRequest(_mode, _model, _size, _transfers));
 }

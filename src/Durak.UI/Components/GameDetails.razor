@@ -2,24 +2,24 @@
 @if (_error is not null)
 {
     <p role="alert">@_error</p>
-    <button @onclick="LoadAsync">Retry</button>
+    <button @onclick="LoadAsync">Ponów</button>
 }
 else if (_analysis is { } analysis)
 {
-    <div class="score">State value <strong>@(analysis.StateValue?.ToString("+0.00;-0.00;0.00") ?? "—")</strong></div>
+    <div class="score">Wartość pozycji <strong>@(analysis.StateValue?.ToString("+0.00;-0.00;0.00") ?? "—")</strong></div>
     @if (analysis.Alternatives.Count == 0 && analysis.Attributions.Count == 0)
     {
-        <p>No estimates available for this position.</p>
+        <p>Brak oceny pozycji.</p>
     }
     else
     {
-        <h3>Move probabilities</h3>
+        <h3>Prawdopodobieństwa ruchów</h3>
         @foreach (ActionEstimate move in analysis.Alternatives)
         {
             <div class="line"><span>@ActionLabel(move.ActionId)</span><b>@move.Probability.ToString("P0")</b></div>
             <progress max="1" value="@Number(move.Probability)"></progress>
         }
-        <h3>Feature contributions</h3>
+        <h3>Wpływ cech</h3>
         @foreach (Attribution item in analysis.Attributions)
         {
             <div class="line">@item.Feature <b>@item.Contribution.ToString("+0.00;-0.00;0.00")</b></div>
@@ -32,11 +32,11 @@ else if (_history is { } history)
 {
     @foreach (HistoryEntry entry in history.Entries.Reverse())
     {
-        <div class="entry"><small>#@entry.Version · @(entry.Actor?.ToString() ?? "Table")</small>@entry.Description</div>
+        <div class="entry"><small>#@entry.Version · @(entry.Actor switch { Player.You => "Ty", Player.Opponent => "Przeciwnik", _ => "Stół" })</small>@entry.Description</div>
     }
-    @if (history.Entries.Count == 0) { <p>No moves yet.</p> }
+    @if (history.Entries.Count == 0) { <p>Brak ruchów.</p> }
 }
 else
 {
-    <p role="status">Loading…</p>
+    <p role="status">Wczytywanie…</p>
 }

@@ -2,6 +2,8 @@ namespace Durak.Application;
 
 public interface IDurakApiClient
 {
+    bool SupportsExperiments { get; }
+
     Task<GameState> CreateGameAsync(CreateGameRequest request, CancellationToken cancellationToken);
     Task<GameState> GetGameStateAsync(string gameId, CancellationToken cancellationToken);
     Task<LegalActions> GetLegalActionsAsync(string gameId, CancellationToken cancellationToken);
@@ -15,4 +17,4 @@ public interface IDurakApiClient
 public class DurakApiException(string message, Exception? inner = null) : Exception(message, inner);
 
 public sealed class StateConflictException()
-    : DurakApiException("The game has changed. Refresh the table before choosing another move.");
+    : DurakApiException("Stan gry uległ zmianie. Odśwież stół.");

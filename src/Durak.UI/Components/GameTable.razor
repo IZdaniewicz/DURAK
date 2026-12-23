@@ -1,7 +1,8 @@
-<main class="table">
+@implements IAsyncDisposable
+<main class="table" @ref="_table" data-version="@State.Version" data-game="@State.GameId">
     <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
-    <section class="opponent" aria-label="Opponent">
+    <section class="opponent" aria-label="Przeciwnik">
         <div class="fan" aria-hidden="true">
             @for (int i = 0; i < VisibleBacks; i++)
             {
@@ -11,70 +12,67 @@
         <div class="name"><Icon Name="bot" Size="18" /> @ModelName <span>@CountLabel(State.OpponentCardCount)</span></div>
     </section>
 
-    <section class="stock" aria-label="Draw pile">
-        <div class="pile">
-            @if (State.VisibleTrump is { } trump)
-            {
-                <div class="trump"><CardFace Rank="@trump.Rank" Suit="trump.Suit" /></div>
-            }
-            @if (State.DeckCount > 0) { <div class="back deck"></div> }
-            <span class="count" aria-label="@($"{State.DeckCount} cards remaining")">@State.DeckCount</span>
-        </div>
-        <div class="trump-label"><b class="@State.TrumpSuit">@TrumpSymbol</b> Trump</div>
+    <section class="stock" aria-label="Talia">
+        @if (State.DeckCount > 0)
+        {
+            <div class="pile">
+                @if (State.VisibleTrump is { } trump)
+                {
+                    <div class="trump"><CardFace Rank="@trump.Rank" Suit="trump.Suit" /></div>
+                }
+                @if (State.DeckCount > 1) { <div class="back deck"></div> }
+                <span class="count" aria-label="Pozostało @State.DeckCount">@State.DeckCount</span>
+            </div>
+        }
+        <div class="trump-label"><b class="@Trump">@Trump.Symbol()</b> Kozyr</div>
     </section>
 
-    <TrickArea Selection="_selection" State="State" Locked="Locked"
-               OnPlay="OnPlay" OnDrop="DropAsync" />
+    <TrickArea Pairs="State.Table" OnTarget="PlaySelectionAsync" />
 
-    <section class="controls" aria-label="Turn and actions">
+    <section class="controls" aria-label="Tura">
         <div aria-live="polite">
-            <div class="turn @(State.CurrentPlayer == Player.Opponent ? "thinking" : "")">
-                <i></i> @Turn
-            </div>
+            <div class="turn @(State.CurrentPlayer == Player.Opponent ? "thinking" : "")"><i></i> @Turn</div>
             <h1>@Phase</h1>
-            @if (State.Result is null && State.CurrentPlayer == Player.You && _playable.Count > 0)
-            {
-                <p>@(_selection.CardId is null ? "Choose a highlighted card." : "Choose an action.")</p>
-            }
         </div>
         <div class="actions">
             @if (State.Result is not null)
             {
-                <button class="gold" @onclick="OnNewGame">Play again</button>
+                <button class="gold" @onclick="OnRematch">Rewanż</button>
             }
             else
             {
-                @foreach (LegalAction action in _selection.ActionsFor(State))
+                @foreach (LegalAction action in State.LegalActions.Where(a => a.CardId is null))
                 {
-                    <button @key="action.Id" disabled="@Locked" @onclick="() => OnPlay.InvokeAsync(action.Id)"
-                            class="@(action.CardId != null ? "gold" : "")">
+                    <button @key="action.Id" disabled="@Locked" @onclick="() => OnPlay.InvokeAsync(action.Id)">
                         @if (action.Kind == ActionKind.Take) { <Icon Name="take" Size="17" /> }
-                        @action.Label
+                        @ActionLabel(action)
                     </button>
+                }
+                @if (State.AllowTransfers && State.CurrentPlayer == Player.You && State.Phase == GamePhase.Defense)
+                {
+                    <button data-transfer disabled="@Locked" @onclick="TransferAsync"
+                            aria-pressed="@_transferArmed.ToString().ToLowerInvariant()">Przesuń</button>
                 }
             }
         </div>
     </section>
 
-    <section class="player" aria-label="Your hand">
+    <section class="player" aria-label="Twoje karty">
         <div class="hand-scroll">
-            <div class="hand" style="--count:@State.Hand.Count">
-                @for (int i = 0; i < State.Hand.Count; i++)
+            <div class="hand" style="--count:@_hand.Length">
+                @for (int i = 0; i < _hand.Length; i++)
                 {
-                    Card card = State.Hand[i];
+                    Card card = _hand[i];
                     bool selected = _selection.CardId == card.Id;
-                    bool playable = _playable.Contains(card.Id);
-                    <button @key="card.Id" style="@FanStyle(i, State.Hand.Count)"
-                            class="card @(selected ? "selected" : "") @(playable ? "playable" : "")"
-                            aria-label="@($"{card.Rank} of {card.Suit}")" aria-pressed="@selected.ToString().ToLowerInvariant()"
-                            draggable="@((playable && !Locked).ToString().ToLowerInvariant())"
-                            @ondragstart="() => BeginDrag(card.Id)" @ondragend="() => _dragging = false"
-                            disabled="@(!playable || Locked)" @onclick="() => _selection.Toggle(card.Id)">
+                    <button @key="card.Id" style="@FanStyle(i, _hand.Length)" data-card="@card.Id"
+                            class="card @(selected ? "selected" : "")" aria-label="@card.ShortName()"
+                            aria-pressed="@selected.ToString().ToLowerInvariant()" draggable="false"
+                            disabled="@(!CanMove)" @onclick="() => SelectAsync(card.Id)">
                         <CardFace Rank="@card.Rank" Suit="card.Suit" />
                     </button>
                 }
             </div>
         </div>
-        <div class="name"><Icon Name="user" Size="18" /> You <span>@CountLabel(State.Hand.Count)</span></div>
+        <div class="name"><Icon Name="user" Size="18" /> Ty <span>@CountLabel(State.Hand.Count)</span></div>
     </section>
 </main>

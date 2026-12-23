@@ -21,9 +21,9 @@ public partial class GamePage
 
     private string PanelTitle => _panel switch
     {
-        Panel.Setup => "New game",
-        Panel.Analysis => "AI analysis",
-        _ => "Game history"
+        Panel.Setup => "Nowa gra",
+        Panel.Analysis => "Analiza AI",
+        _ => "Historia gry"
     };
 
     protected override async Task OnInitializedAsync()
@@ -66,7 +66,7 @@ public partial class GamePage
 
         _models = await Api.GetAvailableModelsAsync(token);
         if (_models.Count == 0)
-            throw new DurakApiException("The server has no checkpoints available.");
+            throw new DurakApiException("Brak dostępnych modeli na serwerze.");
 
         await Session.StartAsync(new(GameMode.Play, _models[0].Id), token);
     });
@@ -76,6 +76,9 @@ public partial class GamePage
         ClosePanel();
         return RunAsync(token => Session.StartAsync(request, token));
     }
+
+    private Task RematchAsync(GameState state) =>
+        StartAsync(new(state.Mode, state.ModelId, state.DeckSize, state.AllowTransfers));
 
     private Task SubmitAsync(GameState displayed, string id) =>
         RunAsync(token => Session.SubmitAsync(displayed, id, token));
