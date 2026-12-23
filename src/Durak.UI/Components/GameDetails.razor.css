@@ -1,0 +1,10 @@
+.score, .line { display: flex; justify-content: space-between; gap: 1em; }
+.score { background: #ffffff0c; padding: 1em; border-radius: 10px; }
+strong, small { color: var(--gold); }
+h3 { font-size: .82em; margin: 2rem 0 1rem; text-transform: uppercase; letter-spacing: .12em; color: #afc7c0; }
+progress, .axis { width: 100%; height: 7px; accent-color: var(--gold); margin: .45em 0 1.1em; display: block; }
+.axis { background: #ffffff1a; position: relative; }
+.axis::after, i { content: ''; position: absolute; left: 50%; width: 1px; background: ivory; height: 100%; }
+i { background: #64d9b2; }
+i.negative { background: #ef947a; left: auto; right: 50%; }
+.entry { display: grid; gap: .4em; border-top: 1px solid #ffffff21; padding: 1em 0; }

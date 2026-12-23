@@ -1,0 +1,58 @@
+.game { height: 100%; display: grid; grid-template-rows: var(--bar) 1fr; }
+header {
+    display: flex;
+    align-items: center;
+    padding: 0 3.2vw;
+    background: #071e1b;
+    box-shadow: 0 1px #e6cd891f;
+    z-index: 1;
+}
+.brand {
+    font: bold clamp(20px, 2.2vw, 29px) / 1 Georgia, "Times New Roman", serif;
+    letter-spacing: .15em;
+    display: flex;
+    align-items: center;
+    gap: .42em;
+}
+.brand svg { color: var(--gold); height: 1.18em; width: auto; }
+.brand::after { content: ''; margin: 0 .45em 0 .55em; height: 1.1em; width: 1px; background: #ffffff27; }
+header .mode { gap: 0; color: var(--muted); font-weight: 500; }
+.mode ::deep svg { margin-left: .55em; }
+nav { margin-left: auto; display: flex; align-items: center; gap: clamp(.5rem, 2vw, 2rem); }
+nav .plain { color: #d7e3dd; font-weight: 500; }
+nav .new { color: var(--gold); border-color: #efcf8977; background: #efcf890a; }
+.loading, .error { margin: auto; }
+.error {
+    position: absolute;
+    inset: calc(var(--bar) + 1em) 0 auto;
+    max-width: min(94%, 520px);
+    background: #3a2221;
+    box-shadow: 0 4px 18px #0115108c;
+    padding: .8em 1.2em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+    border-radius: 12px;
+    z-index: 10;
+}
+.scrim { position: absolute; inset: 0; z-index: 20; background: #01100dc2; display: grid; place-items: center; padding: 14px; grid-template-rows: minmax(0, 1fr); }
+.panel { background: #0c2824; border: 1px solid #cfbe884f; border-radius: 20px; padding: clamp(16px,4vw,30px);
+    max-height: 100%; width: min(100%, 424px); overflow: auto; box-shadow: 0 16px 70px #0006; }
+.panel-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.1em; }
+.panel-heading button { width: 44px; }
+@media (max-width: 700px), (max-height: 530px) {
+    nav { gap: 1px; }
+    nav button { width: 42px; padding: 0; }
+    nav .new { min-height: 38px; width: 38px; margin-left: 4px; }
+    nav span, .mode span { display: none; }
+    header .mode { font-size: 13px; padding-inline: 3px; }
+    .brand { font-size: 18px; letter-spacing: .09em; }
+    .brand::after { margin: 0 .1em; }
+}
+@media (max-width: 380px) { .brand { font-size: 16px; } .brand::after { display:none; } .mode ::deep svg { display: none; } }
+@media (max-height: 420px) {
+    .panel { padding-block: 10px; }
+    .panel-heading { margin-bottom: .5rem; }
+    .panel-heading h2 { font-size: 1.55rem; }
+}

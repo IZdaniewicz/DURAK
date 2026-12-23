@@ -1,0 +1,78 @@
+@implements IAsyncDisposable
+<main class="table" @ref="_table" data-version="@State.Version" data-game="@State.GameId">
+    <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+    <section class="opponent" aria-label="Przeciwnik">
+        <div class="fan" aria-hidden="true">
+            @for (int i = 0; i < VisibleBacks; i++)
+            {
+                <span @key="i" class="back" style="@FanStyle(i, VisibleBacks)"></span>
+            }
+        </div>
+        <div class="name"><Icon Name="bot" Size="18" /> @ModelName <span>@CountLabel(State.OpponentCardCount)</span></div>
+    </section>
+
+    <section class="stock" aria-label="Talia">
+        @if (State.DeckCount > 0)
+        {
+            <div class="pile">
+                @if (State.VisibleTrump is { } trump)
+                {
+                    <div class="trump"><CardFace Rank="@trump.Rank" Suit="trump.Suit" /></div>
+                }
+                @if (State.DeckCount > 1) { <div class="back deck"></div> }
+                <span class="count" aria-label="Pozostało @State.DeckCount">@State.DeckCount</span>
+            </div>
+        }
+        <div class="trump-label"><b class="@Trump">@Trump.Symbol()</b> Kozyr</div>
+    </section>
+
+    <TrickArea Pairs="State.Table" OnTarget="PlaySelectionAsync" />
+
+    <section class="controls" aria-label="Tura">
+        <div aria-live="polite">
+            <div class="turn @(State.CurrentPlayer == Player.Opponent ? "thinking" : "")"><i></i> @Turn</div>
+            <h1>@Phase</h1>
+        </div>
+        <div class="actions">
+            @if (State.Result is not null)
+            {
+                <button class="gold" @onclick="OnRematch">Rewanż</button>
+            }
+            else
+            {
+                @foreach (LegalAction action in State.LegalActions.Where(a => a.CardId is null))
+                {
+                    <button @key="action.Id" disabled="@Locked" @onclick="() => OnPlay.InvokeAsync(action.Id)">
+                        @if (action.Kind == ActionKind.Take) { <Icon Name="take" Size="17" /> }
+                        @ActionLabel(action)
+                    </button>
+                }
+                @if (State.AllowTransfers && State.CurrentPlayer == Player.You && State.Phase == GamePhase.Defense)
+                {
+                    <button data-transfer disabled="@Locked" @onclick="TransferAsync"
+                            aria-pressed="@_transferArmed.ToString().ToLowerInvariant()">Przesuń</button>
+                }
+            }
+        </div>
+    </section>
+
+    <section class="player" aria-label="Twoje karty">
+        <div class="hand-scroll">
+            <div class="hand" style="--count:@_hand.Length">
+                @for (int i = 0; i < _hand.Length; i++)
+                {
+                    Card card = _hand[i];
+                    bool selected = _selection.CardId == card.Id;
+                    <button @key="card.Id" style="@FanStyle(i, _hand.Length)" data-card="@card.Id"
+                            class="card @(selected ? "selected" : "")" aria-label="@card.ShortName()"
+                            aria-pressed="@selected.ToString().ToLowerInvariant()" draggable="false"
+                            disabled="@(!CanMove)" @onclick="() => SelectAsync(card.Id)">
+                        <CardFace Rank="@card.Rank" Suit="card.Suit" />
+                    </button>
+                }
+            </div>
+        </div>
+        <div class="name"><Icon Name="user" Size="18" /> Ty <span>@CountLabel(State.Hand.Count)</span></div>
+    </section>
+</main>

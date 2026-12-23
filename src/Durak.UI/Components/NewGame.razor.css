@@ -1,0 +1,12 @@
+fieldset { margin: 0 0 1.45rem; border: 0; padding: 0; }
+legend, label { font-size: .88rem; font-weight: 500; color: #bdd2ca; margin-bottom: .5rem; }
+.choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: .55rem; }
+.choices button { min-height: 52px; padding: .6em; }
+.choices button[aria-pressed=true] { border-color: var(--gold); background: #eabe6412; color: var(--gold); }
+select { width: 100%; color: ivory; background: #132f2a; font: inherit; border: 1px solid #ffffff38;
+    padding: .8rem; border-radius: .6rem; margin: .45rem 0 1.2rem; }
+.gold { width: 100%; }
+@media (max-height: 420px) {
+    fieldset { margin-bottom: .7rem; }
+    .choices button { min-height: 39px; }
+}

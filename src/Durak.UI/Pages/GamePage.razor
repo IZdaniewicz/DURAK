@@ -1,0 +1,71 @@
+@implements IDisposable
+
+<div class="durak">
+    <div class="game" inert="@(_panel != Panel.None)">
+        <header>
+            <div class="brand">
+                <svg width="35" height="38" viewBox="0 0 42 46" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M21 1C16 9 2 15 2 26C2 36 14 40 20 30L15 44H27L22 30C28 40 40 36 40 26C40 15 26 9 21 1ZM21 13L26 21L21 29L16 21Z" />
+                </svg>
+                DURAK
+            </div>
+            @if (Session.State is { } current)
+            {
+                <button class="plain mode" aria-label="Ustawienia gry" @onclick="OpenSetup" disabled="@Session.IsBusy">
+                    @(current.AllowTransfers ? "Przesuwany" : "Klasyczny")<span>&nbsp;· @current.DeckSize</span><Icon Name="down" Size="16" />
+                </button>
+                <nav>
+                    @if (current.Mode == GameMode.Research)
+                    {
+                        <button class="plain" aria-label="Analiza" @onclick="() => _panel = Panel.Analysis">
+                            <Icon Name="chart" /> <span>Analiza</span>
+                        </button>
+                    }
+                    <button class="plain" aria-label="Historia" @onclick="() => _panel = Panel.History">
+                        <Icon Name="history" /> <span>Historia</span>
+                    </button>
+                    <button class="new" aria-label="Nowa gra" @onclick="OpenSetup" disabled="@Session.IsBusy">
+                        <Icon Name="plus" /> <span>Nowa gra</span>
+                    </button>
+                </nav>
+            }
+        </header>
+        @if (Session.State is { } state)
+        {
+            <GameTable @key="state.GameId" State="state" ModelName="@ModelName(state)"
+                       Locked="@(Session.IsBusy || Session.RequiresRefresh)" OnRematch="() => RematchAsync(state)"
+                       OnPlay="id => SubmitAsync(state, id)" />
+        }
+        else if (_error == null)
+        {
+            <div class="loading" role="status">Rozdawanie…</div>
+        }
+        @if (_error is not null)
+        {
+            <div class="error" role="alert">
+                @_error
+                <button @onclick="RetryAsync" disabled="@Session.IsBusy">@(Session.State == null ? "Ponów" : "Odśwież")</button>
+            </div>
+        }
+    </div>
+
+    @if (_panel != Panel.None && Session.State is { } game)
+    {
+        <div class="scrim" @onclick="ClosePanel" @onkeydown="HandleKey">
+            <section class="panel" role="dialog" aria-modal="true" aria-label="@PanelTitle" @onclick:stopPropagation>
+                <div class="panel-heading">
+                    <h2>@PanelTitle</h2>
+                    <button class="plain" @ref="_close" aria-label="Zamknij" @onclick="ClosePanel"><Icon Name="close" /></button>
+                </div>
+                @if (_panel == Panel.Setup)
+                {
+                    <NewGame SupportsExperiments="Api.SupportsExperiments" Models="_models" State="game" OnStart="StartAsync" />
+                }
+                else
+                {
+                    <GameDetails State="game" ShowAnalysis="@(_panel == Panel.Analysis)" />
+                }
+            </section>
+        </div>
+    }
+</div>

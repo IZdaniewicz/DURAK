@@ -1,0 +1,28 @@
+<span class="face @Color" role="img" aria-label="@($"{Rank} of {Suit}")">
+    <span class="index">@Rank<span>@Suit.Symbol()</span></span>
+    @if (Rank is "K" or "Q" or "J")
+    {
+        <span class="court @Rank"></span>
+    }
+    else if (Rank == "A")
+    {
+        <span class="ace">@Suit.Symbol()</span>
+    }
+    else
+    {
+        <span class="pips p@Rank">
+            @for (int i = 0; i < PipCount; i++)
+            {
+                <span>@Suit.Symbol()</span>
+            }
+        </span>
+    }
+    <span class="index mirror">@Rank<span>@Suit.Symbol()</span></span>
+</span>
+
+@code {
+    [Parameter, EditorRequired] public string Rank { get; set; } = "";
+    [Parameter] public Suit Suit { get; set; }
+    private string Color => Suit is Suit.Hearts or Suit.Diamonds ? "red" : "black";
+    private int PipCount => int.TryParse(Rank, out int count) && count is >= 2 and <= 10 ? count : 0;
+}

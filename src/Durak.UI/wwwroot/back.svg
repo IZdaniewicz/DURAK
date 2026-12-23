@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210" height="300" viewBox="0 0 210 300">
+  <defs>
+    <pattern id="tiles" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M12 0 24 12 12 24 0 12Z" stroke="#bea464" stroke-width=".8" fill="none"/>
+      <path fill="#d9bd7d" d="m12 8 2.5 4-2.5 4-2.5-4Z"/>
+    </pattern>
+    <path id="spade" d="M0-29C-6-17-25-10-25 4Q-23 23-3 13L-8 27H8L3 13Q23 23 25 4C25-10 6-17 0-29Z"/>
+    <g id="ornament" stroke="#ebcc88" fill="none">
+      <path stroke-width="2" d="M22 66V22H66M29 55V29H55M73 22H137"/>
+      <path d="M22 75V225M72 30C86 30 88 47 105 47S124 30 138 30"/>
+      <path fill="#dec080" d="m105 26 6 7-6 7-6-7Z"/>
+      <use href="#spade" fill="#e2c481" transform="translate(43 45) scale(.31)"/>
+    </g>
+  </defs>
+  <rect x="2" y="2" width="206" height="296" rx="14" fill="#162d3c" stroke="#f6dfab" stroke-width="5"/>
+  <rect x="11" y="11" width="188" height="278" rx="9" stroke="#dec080" stroke-width="2" fill="url(#tiles)"/>
+  <use href="#ornament"/><use href="#ornament" transform="rotate(180 105 150)"/>
+  <g transform="translate(105 150)" stroke="#daba79" fill="#132836">
+    <path stroke-width="2" d="M0-93Q9-55 38-47Q35-22 64 0Q35 22 38 47Q9 55 0 93Q-9 55-38 47Q-35 22-64 0Q-35-22-38-47Q-9-55 0-93Z"/>
+    <path d="M0-72 47 0 0 72-47 0Z"/>
+    <circle r="43" stroke-width="2"/><circle r="38" stroke-dasharray="2 4" stroke-width="3"/>
+    <use href="#spade" fill="#f3d9a1"/><path fill="#132836" d="m0-14 6 10-6 10-6-10Z"/>
+  </g>
+</svg>

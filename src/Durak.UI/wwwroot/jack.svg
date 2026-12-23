@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="70" height="130" viewBox="0 0 70 130">
+  <defs>
+    <g id="bust" stroke="#1b2f3c" stroke-width="1.7" stroke-linejoin="round">
+      <path fill="#b53536" d="M1 65V47L21 39L47 49L69 56V65Z"/>
+      <path fill="#e2b14e" d="M4 47L10 44L32 65H21ZM42 65L52 51L63 54L55 65Z"/>
+      <path fill="#ffebc5" d="M20 18L47 21L47 30L52 36L47 36L45 44L35 44L31 51L18 42Z"/>
+      <path fill="none" d="M37 29L45 28M40 32H44M42 39H47"/>
+      <path fill="#202c38" d="M17 23Q9 32 17 42L26 47L29 37L24 25Z"/>
+      <path fill="#ba3838" d="M17 23Q3 6 25 6L53 11L57 23Z"/><path fill="#f3cf75" d="M12 14L53 21L52 28L13 21Z"/><path fill="#17344a" d="M20 17Q18 0 7 3L13 14Z"/>
+      <path fill="#e6b24e" d="M59 20H63V58H59Z"/>
+      <path fill="#b53536" d="M61 7L68 16L61 25L54 16Z"/>
+      <path fill="#d9473c" d="M17 51L25 46L42 56L34 64Z"/>
+      <circle cx="30" cy="55" r="3" fill="#ecbd5d"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="68" height="128" fill="#fffbeb" stroke="#233c4e" stroke-width="2"/>
+  <use href="#bust"/><use href="#bust" transform="rotate(180 35 65)"/>
+</svg>
